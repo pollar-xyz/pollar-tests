@@ -2,7 +2,8 @@ name: E2E
 run-name: E2E ${{ inputs.sdk_ref || inputs.sdk_version || '' }}
 
 # Cucumber scenarios against dev (*.pollar.dev) and prod (*.pollar.xyz), in
-# parallel. Every app they create is on testnet. Each environment is a GitHub
+# parallel. Every app they create is on testnet; the mainnet lanes only read and
+# quote. Each environment is a GitHub
 # environment with its own E2E_HUB_URL, E2E_SDK_URL and POLLAR_PAT. The run
 # page has one summary per environment plus a combined table; the reports are
 # in the e2e-report-<env> artifacts (HTML, JSON, JUnit).
@@ -82,6 +83,11 @@ jobs:
           POLLAR_PAT: ${{ secrets.POLLAR_PAT }}
           E2E_HUB_URL: ${{ vars.E2E_HUB_URL }}
           E2E_SDK_URL: ${{ vars.E2E_SDK_URL }}
+          # Mainnet lanes (prod only; each scenario skips itself when its setting is unset).
+          E2E_MAINNET_API_KEY: ${{ secrets.E2E_MAINNET_API_KEY }}
+          E2E_EVIDENCE_APP_ID: ${{ vars.E2E_EVIDENCE_APP_ID }}
+          E2E_WEBHOOK_URL: ${{ vars.E2E_WEBHOOK_URL }}
+          E2E_WEBHOOK_SECRET: ${{ secrets.E2E_WEBHOOK_SECRET }}
       - if: always()
         run: npm run report:summary
         env:

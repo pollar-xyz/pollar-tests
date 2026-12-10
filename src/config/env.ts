@@ -24,10 +24,28 @@ const env = environmentOf('E2E_HUB_URL', hubUrl);
 if (environmentOf('E2E_SDK_URL', sdkUrl) !== env)
   throw new Error('E2E_HUB_URL and E2E_SDK_URL point at different environments');
 
+// The mainnet lanes read and quote; they never create an order. Each is optional:
+// a scenario whose setting is missing reports itself skipped, with the name to set.
+function optionalPollarUrl(name: string): string | undefined {
+  const value = process.env[name];
+  if (!value) return undefined;
+  const url = new URL(value);
+  if (url.protocol !== 'https:' || !Object.values(environments).some((suffix) => url.hostname.endsWith(suffix)))
+    throw new Error(`${name} must be an https *.pollar.dev or *.pollar.xyz URL, got ${value}`);
+  return value;
+}
+
 export const config = {
   env,
   hubUrl,
   sdkUrl,
   pat: required('POLLAR_PAT'),
   runId: process.env.GITHUB_RUN_ID ?? String(Date.now()),
+  /** A publishable key of a mainnet app with ramps on, that allows native clients. */
+  mainnetApiKey: process.env.E2E_MAINNET_API_KEY || undefined,
+  /** The mainnet app whose settled orders are the evidence fixtures, readable with POLLAR_PAT. */
+  evidenceAppId: process.env.E2E_EVIDENCE_APP_ID || undefined,
+  /** A webhook receiver registered for the evidence app, and its whsec_ secret. */
+  webhookUrl: optionalPollarUrl('E2E_WEBHOOK_URL'),
+  webhookSecret: process.env.E2E_WEBHOOK_SECRET || undefined,
 };

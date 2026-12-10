@@ -35,3 +35,13 @@ export async function trustTestnetAsset(keypair: Keypair, code: string, issuer: 
   tx.sign(keypair);
   await server.submitTransaction(tx);
 }
+
+const HORIZON_MAINNET = 'https://horizon.stellar.org';
+
+/** A Stellar mainnet transaction as Horizon reports it; null when Horizon has never seen the hash. */
+export async function mainnetTransaction(hash: string): Promise<{ successful: boolean; ledger: number } | null> {
+  const res = await fetch(`${HORIZON_MAINNET}/transactions/${hash}`);
+  if (res.status === 404) return null;
+  if (!res.ok) throw new Error(`Horizon mainnet answered ${res.status} for ${hash}`);
+  return (await res.json()) as { successful: boolean; ledger: number };
+}

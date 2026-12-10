@@ -2,7 +2,7 @@
 import { setWorldConstructor, World, type IWorldOptions } from '@cucumber/cucumber';
 import type { Keypair } from '@stellar/stellar-sdk';
 import { config } from '../config/env.js';
-import { hubClient, type HubApp, type RampProvider } from '../clients/hub.js';
+import { hubClient, type HubApp, type RampOrder, type RampProvider } from '../clients/hub.js';
 import type { PollarClient } from '../clients/sdk.js';
 
 type RampRoute = Awaited<ReturnType<PollarClient['getRampRoutes']>>['routes'][number];
@@ -17,6 +17,9 @@ export class E2EWorld extends World {
   walletKeypair?: Keypair;
   countries: Array<{ code: string; currency: string | null }> = [];
   routes: Record<'ONRAMP' | 'OFFRAMP', RampRoute[]> = { ONRAMP: [], OFFRAMP: [] };
+  order?: RampOrder;
+  webhookEvent?: { id: string; timestamp: string; body: string; signature: string };
+  webhookAnswer?: { status: number; json: Record<string, unknown> };
 
   constructor(options: IWorldOptions) {
     super(options);
@@ -40,6 +43,11 @@ export class E2EWorld extends World {
   requireWalletKeypair(): Keypair {
     if (!this.walletKeypair) throw new Error('no wallet keypair: a previous step failed');
     return this.walletKeypair;
+  }
+
+  requireOrder(): RampOrder {
+    if (!this.order) throw new Error('no order: a previous step failed');
+    return this.order;
   }
 
   requireSdk(): PollarClient {

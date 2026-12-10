@@ -6,6 +6,22 @@ export type RampProvider = { id: string; name: string; network: string };
 export type AppUser = { id: string; providers: string[]; wallets: Array<{ network: string; public_key: string }> };
 export type RampMethod = { direction: 'ONRAMP' | 'OFFRAMP'; country: string; fiatCurrency: string; rail: string; enabled: boolean };
 export type AppWallet = { public_key: string; network: string; type: string };
+export type OrderLeg = {
+  index: number;
+  kind: 'PROVIDER_ONRAMP' | 'PROVIDER_OFFRAMP' | 'SWAP' | 'BRIDGE';
+  status: string;
+  onchainTxHash: string | null;
+  externalReference?: string | null;
+  steps: Array<{ kind: string; hash: string | null }>;
+};
+export type RampOrder = { id: string; direction: 'ONRAMP' | 'OFFRAMP'; state: string; legs: OrderLeg[] };
+export type WebhookDelivery = {
+  id: string;
+  destination_url: string;
+  state: 'pending' | 'delivering' | 'retry' | 'delivered' | 'exhausted' | 'cancelled';
+  attempt_count: number;
+  created_at: string;
+};
 
 export function hubClient(baseUrl: string, pat: string) {
   async function call<T>(method: string, path: string, body?: unknown): Promise<T> {
@@ -41,6 +57,10 @@ export function hubClient(baseUrl: string, pat: string) {
       (await call<{ methods: RampMethod[] }>('GET', `/applications/${appId}/ramps/methods`)).methods,
     setRampMethod: (appId: string, { direction, country, fiatCurrency, rail }: RampMethod, enabled: boolean) =>
       call<RampMethod>('PUT', `/applications/${appId}/ramps/methods`, { direction, country, fiatCurrency, rail, enabled }),
+    /** One v3 ramp order as the app's dashboard shows it: legs, partner references and hashes, no provider name. */
+    getRampOrder: (appId: string, orderId: string) => call<RampOrder>('GET', `/applications/${appId}/ramps/orders/${orderId}`),
+    listWebhookDeliveries: async (appId: string, limit = 50) =>
+      (await call<{ items: WebhookDelivery[] }>('GET', `/applications/${appId}/webhook-deliveries?limit=${limit}`)).items,
   };
 }
 
