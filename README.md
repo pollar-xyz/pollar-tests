@@ -44,7 +44,8 @@ npm run test:e2e
 Reports in `reports/`: `cucumber.html` (open in a browser), `cucumber.json`, `junit.xml`.
 In GitHub Actions dev and prod run in parallel: the run page has a summary per environment and a
 combined table, and the files are in the `e2e-report-dev` and `e2e-report-prod` artifacts. Pull
-requests and pushes test dev only.
+requests and pushes test dev only, the daily run (weekdays, 10:00 UTC) prod only, and a manual run
+the environments it names.
 
 ## Configuration
 

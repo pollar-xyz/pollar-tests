@@ -43,8 +43,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # Pull requests and pushes test dev only; prod is for releases, manual runs and the daily run.
-        env: ${{ fromJSON(contains(fromJSON('["pull_request","push"]'), github.event_name) && '["dev"]' || (inputs.environments == 'dev' && '["dev"]' || (inputs.environments == 'prod' && '["prod"]' || '["dev","prod"]'))) }}
+        # Pull requests and pushes test dev only; the daily run tests prod only; a manual run (a
+        # release candidate included) tests what it asks for, both by default.
+        env: ${{ fromJSON(contains(fromJSON('["pull_request","push"]'), github.event_name) && '["dev"]' || (github.event_name == 'schedule' && '["prod"]' || (inputs.environments == 'dev' && '["dev"]' || (inputs.environments == 'prod' && '["prod"]' || '["dev","prod"]')))) }}
     environment: ${{ matrix.env }}
     steps:
       - uses: actions/checkout@v4
