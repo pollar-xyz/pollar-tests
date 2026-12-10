@@ -7,8 +7,18 @@ import type { E2EWorld } from '../support/world.js';
 type Direction = 'ONRAMP' | 'OFFRAMP';
 
 // Reasons a quote names when the route exists but this user must act first. A new wallet has
-// no KYC and no recovery set up, so a sale stops there: the route is reachable, not priced.
-const USER_MUST_ACT = new Set(['SIGNING_MODE_NOT_ALLOWED', 'PROVIDER_VERIFICATION_REQUIRED', 'WALLET_RECOVERY_REQUIRED']);
+// no KYC, no recovery and no trustlines, and the app asks for KYC before it prices a route:
+// the route is reachable, not priced.
+const USER_MUST_ACT = new Set([
+  'SIGNING_MODE_NOT_ALLOWED',
+  'PROVIDER_VERIFICATION_REQUIRED',
+  'WALLET_RECOVERY_REQUIRED',
+  'WALLET_TRUSTLINE_MISSING',
+]);
+
+// Routes tried per direction: enough to get past one that is down, few enough to stay under
+// the per-user quote rate limit.
+const MAX_ROUTES = 3;
 
 // One login for every country: wallet sign-in allows 10 requests a minute per IP (two per
 // login), and the testnet scenarios of the same run log in too.
@@ -46,7 +56,7 @@ Then(
       }
       const tried: string[] = [];
       let quoted = false;
-      for (const route of routes) {
+      for (const route of routes.slice(0, MAX_ROUTES)) {
         const { kind: _f, ...fiat } = route.fiat;
         const { kind: _a, ...asset } = route.asset;
         const label = `${direction.toLowerCase()} ${code} ${fiat.currency}/${fiat.rail} -> ${asset.code} on ${asset.chain}`;
@@ -63,7 +73,7 @@ Then(
         } catch (e) {
           const rejected = (e as { body?: { rejected?: Array<{ failure: { code: string } }> } }).body?.rejected;
           const codes = rejected?.map((r) => r.failure.code) ?? [];
-          if (direction === 'OFFRAMP' && codes.length && codes.every((c) => USER_MUST_ACT.has(c))) {
+          if (codes.length && codes.every((c) => USER_MUST_ACT.has(c))) {
             this.log(`${label}: route reachable, the user must act first [${[...new Set(codes)].join(', ')}]`);
             quoted = true;
             break;
