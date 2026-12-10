@@ -63,7 +63,7 @@ Mainnet lanes, prod only. Each is optional: a scenario whose setting is unset re
 | `E2E_MAINNET_API_KEY` | Secret         | Publishable key of a mainnet app with ramps on, allowing native clients |
 | `E2E_EVIDENCE_APP_ID` | Variable       | The mainnet app whose settled orders `ramp-evidence.feature` reads      |
 | `E2E_WEBHOOK_URL`     | Variable       | A webhook receiver registered for that app (`https://demo.pollar.xyz/api/webhooks/pollar`) |
-| `E2E_WEBHOOK_SECRET`  | Secret         | That endpoint's signing secret (`whsec_…`), for the correctly signed cases |
+| `E2E_WEBHOOK_SECRET`  | Secret         | That endpoint's signing secret (`whsec_...`), for the correctly signed cases |
 
 The token is a dashboard Personal Access Token with no app restriction; for the evidence lanes it
 must read the evidence app. Repository variable
