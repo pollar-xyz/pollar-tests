@@ -9,6 +9,8 @@ type RampRoute = Awaited<ReturnType<PollarClient['getRampRoutes']>>['routes'][nu
 
 export class E2EWorld extends World {
   readonly hub = hubClient(config.hubUrl, config.pat);
+  /** The dashboard API as the evidence app's reader. */
+  readonly evidenceHub = hubClient(config.hubUrl, config.evidencePat ?? config.pat);
   app?: HubApp;
   apiKey?: string;
   provider?: RampProvider;

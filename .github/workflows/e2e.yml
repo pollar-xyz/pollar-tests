@@ -86,6 +86,7 @@ jobs:
           # Mainnet lanes (prod only; each scenario skips itself when its setting is unset).
           E2E_MAINNET_API_KEY: ${{ secrets.E2E_MAINNET_API_KEY }}
           E2E_EVIDENCE_APP_ID: ${{ vars.E2E_EVIDENCE_APP_ID }}
+          E2E_EVIDENCE_PAT: ${{ secrets.E2E_EVIDENCE_PAT }}
           E2E_WEBHOOK_URL: ${{ vars.E2E_WEBHOOK_URL }}
           E2E_WEBHOOK_SECRET: ${{ secrets.E2E_WEBHOOK_SECRET }}
       - if: always()

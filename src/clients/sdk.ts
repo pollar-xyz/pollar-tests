@@ -42,6 +42,9 @@ export async function loginWithNewWallet(baseUrl: string, apiKey: string) {
   const client = new sdk.PollarClient({
     apiKey,
     baseUrl,
+    // The key names its network (`pub_mainnet_...`); the SDK defaults to testnet and would
+    // hand the wallet the testnet passphrase for a mainnet challenge.
+    stellarNetwork: apiKey.split('_')[1] === 'mainnet' ? 'mainnet' : 'testnet',
     storage: sdk.createMemoryAdapter(),
     walletAdapters: [wallet],
   } as ConstructorParameters<typeof sdk.PollarClient>[0]);

@@ -91,7 +91,7 @@ Then('the receiver refuses it with {int} for {string}', function (this: E2EWorld
 
 // Pollar's side of the contract: what it sent the receiver was answered 2xx.
 Then("the app's deliveries to the receiver were delivered", async function (this: E2EWorld) {
-  const deliveries = (await this.hub.listWebhookDeliveries(config.evidenceAppId!)).filter(
+  const deliveries = (await this.evidenceHub.listWebhookDeliveries(config.evidenceAppId!)).filter(
     (d) => d.destination_url === config.webhookUrl,
   );
   assert.ok(deliveries.length > 0, `no delivery to ${config.webhookUrl} yet`);

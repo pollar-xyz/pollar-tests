@@ -43,8 +43,10 @@ export const config = {
   runId: process.env.GITHUB_RUN_ID ?? String(Date.now()),
   /** A publishable key of a mainnet app with ramps on, that allows native clients. */
   mainnetApiKey: process.env.E2E_MAINNET_API_KEY || undefined,
-  /** The mainnet app whose settled orders are the evidence fixtures, readable with POLLAR_PAT. */
+  /** The mainnet app whose settled orders are the evidence fixtures. */
   evidenceAppId: process.env.E2E_EVIDENCE_APP_ID || undefined,
+  /** A read-only PAT that can see that app; POLLAR_PAT when unset. */
+  evidencePat: process.env.E2E_EVIDENCE_PAT || undefined,
   /** A webhook receiver registered for the evidence app, and its whsec_ secret. */
   webhookUrl: optionalPollarUrl('E2E_WEBHOOK_URL'),
   webhookSecret: process.env.E2E_WEBHOOK_SECRET || undefined,

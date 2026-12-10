@@ -15,7 +15,7 @@ Given('the evidence app is configured', function (this: E2EWorld) {
 });
 
 When('the dashboard API returns the ramp order {string}', async function (this: E2EWorld, orderId: string) {
-  this.order = await this.hub.getRampOrder(config.evidenceAppId!, orderId);
+  this.order = await this.evidenceHub.getRampOrder(config.evidenceAppId!, orderId);
   this.log(`order ${orderId}: ${this.order.direction} ${this.order.state}, ${this.order.legs.length} legs`);
 });
 
