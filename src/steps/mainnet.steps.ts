@@ -6,6 +6,14 @@ import type { E2EWorld } from '../support/world.js';
 
 type Direction = 'ONRAMP' | 'OFFRAMP';
 
+// Reasons a quote names when the route exists but this user must act first. A new wallet has
+// no KYC and no recovery set up, so a sale stops there: the route is reachable, not priced.
+const USER_MUST_ACT = new Set(['SIGNING_MODE_NOT_ALLOWED', 'PROVIDER_VERIFICATION_REQUIRED', 'WALLET_RECOVERY_REQUIRED']);
+
+// One login for every country: wallet sign-in allows 10 requests a minute per IP (two per
+// login), and the testnet scenarios of the same run log in too.
+let mainnetLogin: ReturnType<typeof loginWithNewWallet> | undefined;
+
 // An existing mainnet app: new apps start on testnet, and mainnet needs Pollar's approval.
 // The wallet is new on every run and never funded: it only logs in and quotes.
 Given('a new Stellar wallet is logged in to the mainnet app', async function (this: E2EWorld) {
@@ -13,7 +21,8 @@ Given('a new Stellar wallet is logged in to the mainnet app', async function (th
     this.log('skipped: set E2E_MAINNET_API_KEY to run the mainnet ramp quotes');
     return 'skipped';
   }
-  const { client, address, keypair, state } = await loginWithNewWallet(config.sdkUrl, config.mainnetApiKey);
+  mainnetLogin ??= loginWithNewWallet(config.sdkUrl, config.mainnetApiKey);
+  const { client, address, keypair, state } = await mainnetLogin;
   if (state.step !== 'authenticated') throw new Error(`login ended in ${JSON.stringify(state)}`);
   this.sdk = client;
   this.walletAddress = address;
@@ -42,7 +51,8 @@ Then(
         const { kind: _a, ...asset } = route.asset;
         const label = `${direction.toLowerCase()} ${code} ${fiat.currency}/${fiat.rail} -> ${asset.code} on ${asset.chain}`;
         // An onramp is sized in fiat, an offramp in the crypto the user sells.
-        const value = direction === 'ONRAMP' ? fiatAmount : '10';
+        // Cucumber hands the amount over as a number; the API takes a decimal string.
+        const value = direction === 'ONRAMP' ? String(fiatAmount) : '10';
         try {
           const { quotes } = await sdk.quoteRamp({ direction, fiat, asset, amount: { value, denomination: 'in' } });
           const own = quotes.filter((q) => q.legs.some((l) => l.kind === `PROVIDER_${direction}`));
@@ -53,9 +63,8 @@ Then(
         } catch (e) {
           const rejected = (e as { body?: { rejected?: Array<{ failure: { code: string } }> } }).body?.rejected;
           const codes = rejected?.map((r) => r.failure.code) ?? [];
-          // A wallet the user brings may sell only where the app allows external signing.
-          if (direction === 'OFFRAMP' && codes.length && codes.every((c) => c === 'SIGNING_MODE_NOT_ALLOWED')) {
-            this.log(`${label}: reaches the provider, refused SIGNING_MODE_NOT_ALLOWED for an external wallet`);
+          if (direction === 'OFFRAMP' && codes.length && codes.every((c) => USER_MUST_ACT.has(c))) {
+            this.log(`${label}: route reachable, the user must act first [${[...new Set(codes)].join(', ')}]`);
             quoted = true;
             break;
           }
