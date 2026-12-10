@@ -5,8 +5,8 @@ prod (`*.pollar.xyz`):
 
 - **Onboarding** (`dashboard`, `wallet`, `wallet-activation`): the path a new customer takes, on a
   testnet app each scenario creates and archives.
-- **Ramps** (`ramps`, `ramps-mainnet`): every country quotes a route through the published SDK, on
-  testnet and on a live mainnet app. A quote moves no money.
+- **Ramps** (`ramps-mainnet`): every country of a live mainnet app has routes the quote API
+  reaches, in both directions, through the published SDK. A quote moves no money.
 - **Settled orders** (`ramp-evidence`): mainnet orders already completed, one per direction, read
   through the dashboard API: every leg settled, the partner's reference on each provider leg, and
   every Stellar transaction confirmed on Horizon.

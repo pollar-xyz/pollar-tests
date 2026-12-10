@@ -47,31 +47,3 @@ Given('the app enables every ramp provider registered for its network', async fu
   for (const p of usable) await this.hub.enableRampProvider(app.id, p.id);
   this.log(`enabled ${usable.length} providers`);
 });
-
-Given('the {string} ramp provider is registered for the app network', async function (this: E2EWorld, name: string) {
-  const network = this.requireApp().network;
-  const catalog = await this.hub.rampCatalog();
-  this.provider = catalog.find((p) => p.name === name && p.network === network);
-  if (!this.provider) {
-    const found = catalog.filter((p) => p.name === name).map((p) => p.network);
-    // Not a failure of the platform: this environment has no such provider yet.
-    this.log(`skipped: ${name} is not registered for ${network} here${found.length ? ` (only ${found.join(', ')})` : ''}`);
-    return 'skipped';
-  }
-});
-
-Given('the app enables the {string} ramp provider', async function (this: E2EWorld, name: string) {
-  const provider = this.requireProvider();
-  assert.equal(provider.name, name);
-  await this.hub.enableRampProvider(this.requireApp().id, provider.id);
-});
-
-// A corridor serves an app only when the app turns its method on, so the
-// country's ramps stay hidden until then.
-Given('the app turns on its ramp methods in {string}', async function (this: E2EWorld, country: string) {
-  const app = this.requireApp();
-  const methods = (await this.hub.listRampMethods(app.id)).filter((m) => m.country === country);
-  assert.ok(methods.length > 0, `no ramp method offered in ${country} on ${app.network}`);
-  for (const m of methods) await this.hub.setRampMethod(app.id, m, true);
-  this.log(`methods on: ${methods.map((m) => `${m.direction.toLowerCase()} ${m.fiatCurrency}/${m.rail}`).join(', ')}`);
-});

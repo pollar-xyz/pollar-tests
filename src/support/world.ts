@@ -2,7 +2,7 @@
 import { setWorldConstructor, World, type IWorldOptions } from '@cucumber/cucumber';
 import type { Keypair } from '@stellar/stellar-sdk';
 import { config } from '../config/env.js';
-import { hubClient, type HubApp, type RampOrder, type RampProvider } from '../clients/hub.js';
+import { hubClient, type HubApp, type RampOrder } from '../clients/hub.js';
 import type { PollarClient } from '../clients/sdk.js';
 
 type RampRoute = Awaited<ReturnType<PollarClient['getRampRoutes']>>['routes'][number];
@@ -13,7 +13,6 @@ export class E2EWorld extends World {
   readonly evidenceHub = hubClient(config.hubUrl, config.evidencePat ?? config.pat);
   app?: HubApp;
   apiKey?: string;
-  provider?: RampProvider;
   sdk?: PollarClient;
   walletAddress?: string;
   walletKeypair?: Keypair;
@@ -30,11 +29,6 @@ export class E2EWorld extends World {
   requireApp(): HubApp {
     if (!this.app) throw new Error('no app: a previous step failed');
     return this.app;
-  }
-
-  requireProvider(): RampProvider {
-    if (!this.provider) throw new Error('no ramp provider: a previous step failed');
-    return this.provider;
   }
 
   requireWalletAddress(): string {
