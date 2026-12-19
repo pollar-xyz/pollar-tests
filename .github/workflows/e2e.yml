@@ -90,10 +90,24 @@ jobs:
           E2E_EVIDENCE_PAT: ${{ secrets.E2E_EVIDENCE_PAT }}
           E2E_WEBHOOK_URL: ${{ vars.E2E_WEBHOOK_URL }}
           E2E_WEBHOOK_SECRET: ${{ secrets.E2E_WEBHOOK_SECRET }}
+          E2E_RAMP_REPLAY_TOKEN: ${{ secrets.E2E_RAMP_REPLAY_TOKEN }}
       - if: always()
         run: npm run report:summary
         env:
           E2E_ENV: ${{ matrix.env }}
+      # features/ramp-replay.feature leaves the replay's answer here; absent when it was skipped.
+      - name: Ramp replay summary
+        if: always()
+        run: |
+          f=reports/ramp-replay.json
+          [ -f "$f" ] || exit 0
+          {
+            echo "### Ramp adapters against recorded provider answers (${{ matrix.env }})"
+            echo
+            echo "| Provider | Direction | Expected outcome | Outcome | Recorded from | Result |"
+            echo "|---|---|---|---|---|---|"
+            jq -r '.scenarios[] | [.provider, .direction, .expected, .outcome, (.sourceOrderId // "catalog read") + " (" + .recordedAt + ")", (if .passed then "✅ passed" else "❌ failed" end)] | map(gsub("\\|"; "/")) | "| " + join(" | ") + " |"' "$f"
+          } >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

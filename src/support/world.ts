@@ -3,6 +3,7 @@ import { setWorldConstructor, World, type IWorldOptions } from '@cucumber/cucumb
 import type { Keypair } from '@stellar/stellar-sdk';
 import { config } from '../config/env.js';
 import { hubClient, type HubApp, type RampOrder } from '../clients/hub.js';
+import type { ReplayReport } from '../clients/replay.js';
 import type { PollarClient } from '../clients/sdk.js';
 
 type RampRoute = Awaited<ReturnType<PollarClient['getRampRoutes']>>['routes'][number];
@@ -21,6 +22,7 @@ export class E2EWorld extends World {
   order?: RampOrder;
   webhookEvent?: { id: string; timestamp: string; body: string; signature: string };
   webhookAnswer?: { status: number; json: Record<string, unknown> };
+  replay?: ReplayReport;
 
   constructor(options: IWorldOptions) {
     super(options);

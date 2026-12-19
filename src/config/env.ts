@@ -50,4 +50,6 @@ export const config = {
   /** A webhook receiver registered for the evidence app, and its whsec_ secret. */
   webhookUrl: optionalPollarUrl('E2E_WEBHOOK_URL'),
   webhookSecret: process.env.E2E_WEBHOOK_SECRET || undefined,
+  /** Bearer token of the SDK API's ramp replay against recorded provider answers. */
+  rampReplayToken: process.env.E2E_RAMP_REPLAY_TOKEN || undefined,
 };

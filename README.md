@@ -10,6 +10,10 @@ prod (`*.pollar.xyz`):
 - **Settled orders** (`ramp-evidence`): mainnet orders already completed, one per direction, read
   through the dashboard API: every leg settled, the partner's reference on each provider leg, and
   every Stellar transaction confirmed on Horizon.
+- **Ramp replay** (`ramp-replay`): each provider's adapter, as it runs in production, driven through
+  deposit and withdrawal against answers the provider gave to real calls (recorded, personal data
+  removed). The SDK API runs it without calling the provider; the run page has a table with the
+  provider, direction, expected outcome and result of each.
 - **Webhooks** (`webhooks`): a receiver accepts only a valid, fresh Standard Webhooks signature and
   handles a replayed event once; Pollar's deliveries to it were answered 2xx.
 
@@ -66,6 +70,7 @@ Mainnet lanes, prod only. Each is optional: a scenario whose setting is unset re
 | `E2E_EVIDENCE_PAT`    | Secret         | A read-only PAT that can see that app (POLLAR_PAT when unset)           |
 | `E2E_WEBHOOK_URL`     | Variable       | A webhook receiver registered for that app (`https://demo.pollar.xyz/api/webhooks/pollar`) |
 | `E2E_WEBHOOK_SECRET`  | Secret         | That endpoint's signing secret (`whsec_...`), for the correctly signed cases |
+| `E2E_RAMP_REPLAY_TOKEN` | Secret       | The sdk-api `RAMP_REPLAY_TOKEN`, for `ramp-replay.feature`               |
 
 The token is a dashboard Personal Access Token with no app restriction; for the evidence lanes it
 must read the evidence app. Repository variable
